@@ -1,0 +1,1050 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Proyecto Blockchain Vicuña — Diapositivas</title>
+    <meta name="description"
+        content="Presentación web con animaciones: problemática y solución del Sistema Blockchain para Vicuña." />
+
+    <style>
+        :root {
+            --bg0: #0b0b12;
+            --bg1: #101022;
+            --card: rgba(255, 255, 255, .06);
+            --card2: rgba(255, 255, 255, .09);
+            --txt: #f4f4ff;
+            --muted: rgba(244, 244, 255, .74);
+            --muted2: rgba(244, 244, 255, .56);
+            --accent: #a78bfa;
+            /* violeta suave */
+            --accent2: #22c55e;
+            /* verde */
+            --danger: #fb7185;
+            /* rosa */
+            --shadow: 0 20px 60px rgba(0, 0, 0, .45);
+            --radius: 22px;
+            --maxw: 1100px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            height: 100%;
+        }
+
+        body {
+            margin: 0;
+            font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+            color: var(--txt);
+            background:
+                radial-gradient(1200px 700px at 20% 15%, rgba(167, 139, 250, .16), transparent 60%),
+                radial-gradient(900px 600px at 80% 20%, rgba(34, 197, 94, .12), transparent 55%),
+                radial-gradient(800px 600px at 60% 90%, rgba(251, 113, 133, .10), transparent 50%),
+                linear-gradient(180deg, var(--bg0), var(--bg1));
+            overflow: hidden;
+        }
+
+        /* subtle moving grid */
+        .bg-grid {
+            position: fixed;
+            inset: -40px;
+            background-image:
+                linear-gradient(to right, rgba(255, 255, 255, .04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, .04) 1px, transparent 1px);
+            background-size: 56px 56px;
+            transform: translate3d(0, 0, 0);
+            opacity: .35;
+            animation: drift 14s linear infinite;
+            pointer-events: none;
+            mask-image: radial-gradient(circle at 50% 50%, black 35%, transparent 75%);
+        }
+
+        @keyframes drift {
+            0% {
+                transform: translate(-18px, -10px)
+            }
+
+            50% {
+                transform: translate(18px, 10px)
+            }
+
+            100% {
+                transform: translate(-18px, -10px)
+            }
+        }
+
+        .app {
+            height: 100%;
+            display: grid;
+            grid-template-rows: auto 1fr auto;
+        }
+
+        header {
+            padding: 16px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            position: relative;
+            z-index: 5;
+        }
+
+        .brand {
+            width: min(var(--maxw), 100%);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .brand-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--muted);
+            font-size: 14px;
+            letter-spacing: .2px;
+            user-select: none;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, .06);
+            border: 1px solid rgba(255, 255, 255, .10);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, .2);
+            backdrop-filter: blur(10px);
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 999px;
+            background: var(--accent);
+            box-shadow: 0 0 0 6px rgba(167, 139, 250, .14);
+        }
+
+        .brand-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--muted2);
+            font-size: 12px;
+        }
+
+        main {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 18px 0 18px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .deck {
+            width: min(var(--maxw), 100%);
+            height: min(74vh, 720px);
+            position: relative;
+            border-radius: var(--radius);
+            background: linear-gradient(180deg, rgba(255, 255, 255, .07), rgba(255, 255, 255, .04));
+            border: 1px solid rgba(255, 255, 255, .12);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            backdrop-filter: blur(14px);
+        }
+
+        .slide {
+            position: absolute;
+            inset: 0;
+            padding: clamp(18px, 3.2vw, 44px);
+            display: grid;
+            grid-template-columns: 1.15fr .85fr;
+            gap: clamp(14px, 2.4vw, 34px);
+            align-items: center;
+            opacity: 0;
+            transform: translateX(40px);
+            pointer-events: none;
+            transition: opacity .55s ease, transform .55s ease;
+        }
+
+        .slide.is-active {
+            opacity: 1;
+            transform: translateX(0);
+            pointer-events: auto;
+        }
+
+        .slide.is-prev {
+            opacity: 0;
+            transform: translateX(-40px);
+        }
+
+        .slide.is-next {
+            opacity: 0;
+            transform: translateX(40px);
+        }
+
+        .slide-content {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(30px, 3.2vw, 48px);
+            line-height: 1.05;
+            letter-spacing: -0.02em;
+        }
+
+        h2 {
+            margin: 0;
+            font-size: clamp(22px, 2.3vw, 34px);
+            line-height: 1.1;
+            letter-spacing: -0.02em;
+        }
+
+        p {
+            margin: 0;
+            color: var(--muted);
+            font-size: clamp(14px, 1.2vw, 18px);
+            line-height: 1.55;
+        }
+
+        .kpis {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 6px;
+        }
+
+        .chip {
+            display: inline-flex;
+            gap: 8px;
+            align-items: center;
+            padding: 9px 12px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, .06);
+            border: 1px solid rgba(255, 255, 255, .10);
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .chip b {
+            color: var(--txt);
+            font-weight: 600;
+        }
+
+        .chip .mini {
+            width: 8px;
+            height: 8px;
+            border-radius: 999px;
+            background: var(--accent2);
+            box-shadow: 0 0 0 5px rgba(34, 197, 94, .12);
+        }
+
+        .list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .item {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+            padding: 12px 14px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, .05);
+            border: 1px solid rgba(255, 255, 255, .08);
+        }
+
+        .icon {
+            flex: 0 0 auto;
+            width: 26px;
+            height: 26px;
+            border-radius: 10px;
+            display: grid;
+            place-items: center;
+            background: rgba(167, 139, 250, .18);
+            border: 1px solid rgba(167, 139, 250, .25);
+        }
+
+        .icon.danger {
+            background: rgba(251, 113, 133, .16);
+            border-color: rgba(251, 113, 133, .25);
+        }
+
+        .icon.good {
+            background: rgba(34, 197, 94, .14);
+            border-color: rgba(34, 197, 94, .24);
+        }
+
+        .item p {
+            color: var(--muted);
+        }
+
+        .visual {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            border-radius: 22px;
+            background: radial-gradient(400px 300px at 30% 25%, rgba(167, 139, 250, .18), transparent 60%),
+                radial-gradient(380px 300px at 70% 60%, rgba(34, 197, 94, .12), transparent 60%),
+                rgba(255, 255, 255, .05);
+            border: 1px solid rgba(255, 255, 255, .10);
+            overflow: hidden;
+            box-shadow: 0 18px 50px rgba(0, 0, 0, .25);
+        }
+
+        /* floating blobs */
+        .blob {
+            position: absolute;
+            width: 260px;
+            height: 260px;
+            border-radius: 60px;
+            background: rgba(167, 139, 250, .18);
+            filter: blur(0px);
+            transform: rotate(16deg);
+            animation: floaty 7s ease-in-out infinite;
+        }
+
+        .blob.b2 {
+            width: 210px;
+            height: 210px;
+            border-radius: 70px;
+            background: rgba(34, 197, 94, .14);
+            left: 52%;
+            top: 48%;
+            animation-duration: 8.5s;
+            animation-delay: -1.2s;
+        }
+
+        @keyframes floaty {
+
+            0%,
+            100% {
+                transform: translate(0, 0) rotate(16deg)
+            }
+
+            50% {
+                transform: translate(18px, -14px) rotate(10deg)
+            }
+        }
+
+        .svgwrap {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            place-items: center;
+            padding: 18px;
+        }
+
+        .svgwrap svg {
+            width: 92%;
+            height: 92%;
+            opacity: .98;
+            transform: translateZ(0);
+        }
+
+        .svgwrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: fill;
+            opacity: .98;
+            transform: translateZ(0);
+        }
+
+        .pulse {
+            animation: pulse 2.6s ease-in-out infinite;
+            transform-origin: center;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1)
+            }
+
+            50% {
+                transform: scale(1.03)
+            }
+        }
+
+        footer {
+            padding: 12px 18px 18px 18px;
+            display: flex;
+            justify-content: center;
+            position: relative;
+            z-index: 5;
+        }
+
+        .controls {
+            width: min(var(--maxw), 100%);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            color: var(--muted2);
+            font-size: 12px;
+            user-select: none;
+        }
+
+        .progress {
+            flex: 1;
+            height: 10px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, .06);
+            border: 1px solid rgba(255, 255, 255, .10);
+            overflow: hidden;
+        }
+
+        .bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, rgba(167, 139, 250, .9), rgba(34, 197, 94, .85));
+            border-radius: 999px;
+            transition: width .5s ease;
+        }
+
+        .btns {
+            display: flex;
+            gap: 8px;
+        }
+
+        button {
+            appearance: none;
+            border: 1px solid rgba(255, 255, 255, .14);
+            background: rgba(255, 255, 255, .06);
+            color: var(--txt);
+            padding: 10px 12px;
+            border-radius: 14px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: transform .12s ease, background .2s ease;
+            backdrop-filter: blur(8px);
+        }
+
+        button:hover {
+            background: rgba(255, 255, 255, .09);
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        .kbd {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+            font-size: 11px;
+            padding: 4px 8px;
+            border-radius: 10px;
+            background: rgba(0, 0, 0, .22);
+            border: 1px solid rgba(255, 255, 255, .12);
+            color: rgba(244, 244, 255, .8);
+        }
+
+        /* responsive */
+        @media (max-width: 900px) {
+            .slide {
+                grid-template-columns: 1fr;
+            }
+
+            .visual {
+                aspect-ratio: 16 / 10;
+            }
+
+            .brand-right {
+                display: none;
+            }
+        }
+
+        /* motion safe */
+        @media (prefers-reduced-motion: reduce) {
+
+            .bg-grid,
+            .blob,
+            .pulse {
+                animation: none !important;
+            }
+
+            .slide {
+                transition: none !important;
+            }
+
+            .bar {
+                transition: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg-grid" aria-hidden="true"></div>
+
+    <div class="app">
+        <header>
+            <div class="brand">
+                <div class="brand-left">
+                    <div class="badge">
+                        <span class="dot"></span>
+                        <span><b>Proyecto Blockchain Vicuña</b> · Catamarca</span>
+                    </div>
+                </div>
+                <div class="brand-right">
+                    <span>← / → para navegar</span>
+                    <span class="kbd">F</span><span>pantalla completa</span>
+                </div>
+            </div>
+        </header>
+
+        <main>
+            <div class="deck" role="region" aria-label="Diapositivas" tabindex="0">
+
+                <!-- SLIDE 1 -->
+                <section class="slide is-active" data-title="Portada">
+                    <div class="slide-content">
+                        <h1>Sistema Blockchain<br />para Trazabilidad de Prendas de Vicuña</h1>
+                        <p>
+                            Certificación digital, autenticidad y valor agregado para la producción artesanal de
+                            Catamarca.
+                        </p>
+                        <p>
+                            Prototipo funcional — Fase 1
+                        </p>
+
+                        <div class="kpis">
+                            <span class="chip"><span class="mini"></span> <b>QR</b> verificación instantánea</span>
+                            <span class="chip"><span class="mini"></span> <b>NFT</b> certificado único</span>
+                            <span class="chip"><span class="mini"></span> <b>Transparencia</b> pública</span>
+                        </div>
+
+                        <p style="margin-top:10px;color:var(--muted2)">
+                            Universidad Nacional de Catamarca · Gobierno de Catamarca
+                        </p>
+                    </div>
+
+                    <div class="visual" aria-hidden="true">
+                        <div class="blob" style="left:-40px; top:-30px;"></div>
+                        <div class="blob b2"></div>
+                        <div class="svgwrap">
+                            <!-- Vicuna + chain SVG -->
+                            <!-- <svg viewBox="0 0 800 800" fill="none" xmlns="http://www.w3.org/2000/svg" class="pulse">
+                <defs>
+                  <linearGradient id="g1" x1="120" y1="120" x2="680" y2="680" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="rgba(167,139,250,0.95)"/>
+                    <stop offset="1" stop-color="rgba(34,197,94,0.85)"/>
+                  </linearGradient>
+                </defs> -->
+
+                            <!-- chain -->
+                            <!-- <path d="M190 300c-45 0-80 36-80 80v40c0 44 35 80 80 80h70"
+                      stroke="url(#g1)" stroke-width="26" stroke-linecap="round"/>
+                <path d="M610 500c45 0 80-36 80-80v-40c0-44-35-80-80-80h-70"
+                      stroke="url(#g1)" stroke-width="26" stroke-linecap="round"/>
+                <path d="M300 400h200" stroke="rgba(244,244,255,0.75)" stroke-width="18" stroke-linecap="round"/> -->
+
+                            <!-- simplified vicuña silhouette -->
+                            <!-- <path d="M470 200c22 0 40 18 40 40v42c0 18-12 34-28 39l-18 6v42l62 42c15 10 24 28 24 46v26c0 22-18 40-40 40H360c-22 0-40-18-40-40v-26c0-18 9-36 24-46l62-42v-52l-10-4c-18-7-30-24-30-43v-40c0-22 18-40 40-40h64z"
+                      fill="rgba(255,255,255,0.10)" stroke="rgba(255,255,255,0.22)" stroke-width="3"/>
+                <circle cx="520" cy="250" r="8" fill="rgba(244,244,255,0.7)"/>
+                <path d="M380 610v80M520 610v80" stroke="rgba(244,244,255,0.35)" stroke-width="10" stroke-linecap="round"/>
+              </svg> -->
+                            <img src="images/vicuna.png" alt="Vicuña">
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SLIDE 2 -->
+                <section class="slide" data-title="Problema">
+                    <div class="slide-content">
+                        <h2>La problemática</h2>
+                        <p>
+                            La fibra de vicuña es de alto valor, pero el ecosistema artesanal enfrenta barreras que
+                            reducen confianza,
+                            reconocimiento y oportunidades.
+                        </p>
+
+                        <div class="list">
+                            <div class="item">
+                                <div class="icon danger">✖</div>
+                                <div>
+                                    <p><b style="color:var(--txt)">Falsificación</b> y copias en el mercado.</p>
+                                </div>
+                            </div>
+                            <div class="item">
+                                <div class="icon danger">✖</div>
+                                <div>
+                                    <p><b style="color:var(--txt)">Sin prueba simple</b> de autenticidad y procedencia.
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="item">
+                                <div class="icon danger">✖</div>
+                                <div>
+                                    <p><b style="color:var(--txt)">Pérdida de valor</b> y dificultad para exportar con
+                                        garantías.</p>
+                                </div>
+                            </div>
+                            <div class="item">
+                                <div class="icon danger">✖</div>
+                                <div>
+                                    <p><b style="color:var(--txt)">Registros manuales</b> y gestión desorganizada.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="visual" aria-hidden="true">
+                        <div class="blob" style="left:-60px; top:40px; background: rgba(251,113,133,.14);"></div>
+                        <div class="blob b2" style="background: rgba(255,255,255,.06);"></div>
+                        <div class="svgwrap">
+                            <!-- Warning / fake stamp -->
+                            <svg viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg">
+                                <g fill="none" stroke="rgba(244,244,255,0.78)" stroke-width="16" stroke-linecap="round"
+                                    stroke-linejoin="round">
+                                    <path d="M400 120l310 540H90L400 120z" opacity=".9" />
+                                    <path d="M400 310v170" />
+                                    <path d="M400 560h0" />
+                                </g>
+                                <g transform="translate(140 520) rotate(-8 260 80)">
+                                    <rect x="40" y="30" width="520" height="160" rx="28" fill="rgba(251,113,133,0.10)"
+                                        stroke="rgba(251,113,133,0.35)" stroke-width="10" />
+                                    <text x="300" y="130" text-anchor="middle" font-size="64" font-weight="700"
+                                        fill="rgba(244,244,255,0.85)" style="letter-spacing:3px">COPIA</text>
+                                </g>
+                            </svg>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SLIDE 3 -->
+                <section class="slide" data-title="Solución">
+                    <div class="slide-content">
+                        <h2>La solución propuesta</h2>
+                        <p>
+                            Una plataforma web con blockchain para registrar cada prenda como un <b>certificado digital
+                                único</b>,
+                            verificable por QR en segundos.
+                        </p>
+
+                        <div class="list">
+                            <div class="item">
+                                <div class="icon good">✓</div>
+                                <div>
+                                    <p><b style="color:var(--txt)">NFT</b> como “DNI digital” de la prenda (único e
+                                        inmutable).</p>
+                                </div>
+                            </div>
+                            <div class="item">
+                                <div class="icon good">✓</div>
+                                <div>
+                                    <p><b style="color:var(--txt)">QR</b> para verificación pública sin registro.</p>
+                                </div>
+                            </div>
+                            <div class="item">
+                                <div class="icon good">✓</div>
+                                <div>
+                                    <p><b style="color:var(--txt)">Autoría y procedencia</b> asociadas al artesano y
+                                        cooperativa.</p>
+                                </div>
+                            </div>
+                            <div class="item">
+                                <div class="icon good">✓</div>
+                                <div>
+                                    <p><b style="color:var(--txt)">Transparencia</b> y confianza criptográfica.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="visual" aria-hidden="true">
+                        <div class="blob" style="left:30px; top:-50px;"></div>
+                        <div class="blob b2"></div>
+                        <div class="svgwrap">
+                            <!-- Certificate / QR -->
+                            <svg viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg">
+                                <rect x="160" y="120" width="480" height="560" rx="28" fill="rgba(255,255,255,0.08)"
+                                    stroke="rgba(255,255,255,0.18)" stroke-width="4" />
+                                <rect x="210" y="175" width="280" height="26" rx="10" fill="rgba(244,244,255,0.35)" />
+                                <rect x="210" y="225" width="340" height="18" rx="9" fill="rgba(244,244,255,0.22)" />
+                                <rect x="210" y="260" width="310" height="18" rx="9" fill="rgba(244,244,255,0.18)" />
+                                <rect x="210" y="305" width="180" height="18" rx="9" fill="rgba(34,197,94,0.22)" />
+                                <rect x="210" y="350" width="330" height="18" rx="9" fill="rgba(244,244,255,0.18)" />
+
+                                <!-- QR blocks -->
+                                <g transform="translate(470 410)">
+                                    <rect x="0" y="0" width="140" height="140" rx="18" fill="rgba(0,0,0,0.18)"
+                                        stroke="rgba(255,255,255,0.14)" stroke-width="4" />
+                                    <g fill="rgba(244,244,255,0.75)">
+                                        <rect x="18" y="18" width="34" height="34" rx="6" />
+                                        <rect x="88" y="18" width="34" height="34" rx="6" />
+                                        <rect x="18" y="88" width="34" height="34" rx="6" />
+                                        <rect x="64" y="64" width="16" height="16" rx="4" />
+                                        <rect x="64" y="18" width="16" height="16" rx="4" />
+                                        <rect x="18" y="64" width="16" height="16" rx="4" />
+                                        <rect x="104" y="64" width="16" height="16" rx="4" />
+                                        <rect x="64" y="104" width="16" height="16" rx="4" />
+                                    </g>
+                                </g>
+
+                                <!-- Seal -->
+                                <circle cx="260" cy="520" r="64" fill="rgba(167,139,250,0.18)"
+                                    stroke="rgba(167,139,250,0.35)" stroke-width="6" />
+                                <path d="M260 478l14 28 30 4-22 22 5 30-27-14-27 14 5-30-22-22 30-4 14-28z"
+                                    fill="rgba(244,244,255,0.70)" />
+                            </svg>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SLIDE 4 -->
+                <section class="slide" data-title="Flujo">
+                    <div class="slide-content">
+                        <h2>Cómo funciona (flujo)</h2>
+                        <p>Del registro a la verificación pública: simple para usuarios, robusto detrás.</p>
+
+                        <div class="list">
+                            <div class="item">
+                                <div class="icon">1</div>
+                                <div>
+                                    <p><b style="color:var(--txt)">Registrar artesano</b> (datos + foto + cooperativa).
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="item">
+                                <div class="icon">2</div>
+                                <div>
+                                    <p><b style="color:var(--txt)">Registrar prenda</b> (datos técnicos + fotos +
+                                        CTPSFS).</p>
+                                </div>
+                            </div>
+                            <div class="item">
+                                <div class="icon">3</div>
+                                <div>
+                                    <p><b style="color:var(--txt)">Generar NFT</b> en blockchain (certificado
+                                        inmutable).</p>
+                                </div>
+                            </div>
+                            <div class="item">
+                                <div class="icon">4</div>
+                                <div>
+                                    <p><b style="color:var(--txt)">Imprimir QR</b> para escaneo y verificación.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="visual" aria-hidden="true">
+                        <div class="blob" style="left:-70px; top:-40px;"></div>
+                        <div class="blob b2"></div>
+                        <div class="svgwrap">
+                            <!-- Flow diagram -->
+                            <svg viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg">
+                                <defs>
+                                    <linearGradient id="fg" x1="120" y1="200" x2="680" y2="600"
+                                        gradientUnits="userSpaceOnUse">
+                                        <stop stop-color="rgba(167,139,250,0.95)" />
+                                        <stop offset="1" stop-color="rgba(34,197,94,0.85)" />
+                                    </linearGradient>
+                                </defs>
+
+                                <g fill="none" stroke="rgba(244,244,255,0.22)" stroke-width="10" stroke-linecap="round">
+                                    <path d="M170 250h460" />
+                                    <path d="M170 400h460" />
+                                    <path d="M170 550h460" />
+                                </g>
+
+                                <!-- nodes -->
+                                <g>
+                                    <rect x="130" y="200" width="180" height="100" rx="22" fill="rgba(255,255,255,0.08)"
+                                        stroke="rgba(255,255,255,0.16)" stroke-width="4" />
+                                    <text x="220" y="260" text-anchor="middle" font-size="22"
+                                        fill="rgba(244,244,255,0.85)" font-weight="700">Artesano</text>
+
+                                    <rect x="490" y="200" width="180" height="100" rx="22" fill="rgba(255,255,255,0.08)"
+                                        stroke="rgba(255,255,255,0.16)" stroke-width="4" />
+                                    <text x="580" y="260" text-anchor="middle" font-size="22"
+                                        fill="rgba(244,244,255,0.85)" font-weight="700">Prenda</text>
+
+                                    <rect x="130" y="350" width="180" height="100" rx="22" fill="rgba(255,255,255,0.08)"
+                                        stroke="rgba(255,255,255,0.16)" stroke-width="4" />
+                                    <text x="220" y="410" text-anchor="middle" font-size="22"
+                                        fill="rgba(244,244,255,0.85)" font-weight="700">NFT</text>
+
+                                    <rect x="490" y="350" width="180" height="100" rx="22" fill="rgba(255,255,255,0.08)"
+                                        stroke="rgba(255,255,255,0.16)" stroke-width="4" />
+                                    <text x="580" y="410" text-anchor="middle" font-size="22"
+                                        fill="rgba(244,244,255,0.85)" font-weight="700">QR</text>
+
+                                    <rect x="310" y="520" width="180" height="120" rx="26" fill="rgba(167,139,250,0.14)"
+                                        stroke="url(#fg)" stroke-width="6" />
+                                    <text x="400" y="585" text-anchor="middle" font-size="22"
+                                        fill="rgba(244,244,255,0.92)" font-weight="800">Verificación</text>
+                                    <text x="400" y="617" text-anchor="middle" font-size="16"
+                                        fill="rgba(244,244,255,0.70)">Pública / comprador</text>
+                                </g>
+
+                                <!-- arrows -->
+                                <g fill="none" stroke="url(#fg)" stroke-width="12" stroke-linecap="round"
+                                    stroke-linejoin="round">
+                                    <path d="M310 250h180" />
+                                    <path d="M310 400h180" />
+                                    <path d="M580 450v70H400" />
+                                </g>
+                            </svg>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SLIDE 5 -->
+                <section class="slide" data-title="Beneficios">
+                    <div class="slide-content">
+                        <h2>Beneficios</h2>
+                        <p>Impacto directo en artesanos, cooperativas y en la provincia.</p>
+
+                        <div class="list">
+                            <div class="item">
+                                <div class="icon good">✓</div>
+                                <div>
+                                    <p><b style="color:var(--txt)">Artesanos</b>: autoría, prestigio, mejor precio,
+                                        protección contra copias.</p>
+                                </div>
+                            </div>
+                            <div class="item">
+                                <div class="icon good">✓</div>
+                                <div>
+                                    <p><b style="color:var(--txt)">Cooperativas</b>: control digital, inventario
+                                        trazable, reportes.</p>
+                                </div>
+                            </div>
+                            <div class="item">
+                                <div class="icon good">✓</div>
+                                <div>
+                                    <p><b style="color:var(--txt)">Provincia</b>: combate a falsificación,
+                                        posicionamiento e innovación.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="kpis">
+                            <span class="chip"><span class="mini"></span> Confianza verificable</span>
+                            <span class="chip"><span class="mini"></span> Transparencia 24/7</span>
+                            <span class="chip"><span class="mini"></span> Valor agregado real</span>
+                        </div>
+                    </div>
+
+                    <div class="visual" aria-hidden="true">
+                        <div class="blob" style="left:10px; top:40px;"></div>
+                        <div class="blob b2"></div>
+                        <div class="svgwrap">
+                            <!-- People / province -->
+                            <svg viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg">
+                                <g fill="none" stroke="rgba(244,244,255,0.22)" stroke-width="10">
+                                    <circle cx="260" cy="300" r="70" />
+                                    <circle cx="540" cy="300" r="70" />
+                                    <circle cx="400" cy="250" r="82" stroke="rgba(167,139,250,0.38)" />
+                                    <path d="M160 560c30-90 170-90 200 0" />
+                                    <path d="M440 560c30-90 170-90 200 0" />
+                                    <path d="M270 560c35-120 225-120 260 0" stroke="rgba(34,197,94,0.35)" />
+                                </g>
+                                <g>
+                                    <rect x="280" y="590" width="240" height="90" rx="24" fill="rgba(255,255,255,0.08)"
+                                        stroke="rgba(255,255,255,0.16)" stroke-width="4" />
+                                    <text x="400" y="645" text-anchor="middle" font-size="22" font-weight="800"
+                                        fill="rgba(244,244,255,0.88)">Catamarca</text>
+                                </g>
+                            </svg>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SLIDE 6 -->
+                <section class="slide" data-title="Estado + Demo">
+                    <div class="slide-content">
+                        <h2>Estado actual y demostración</h2>
+                        <p>
+                            El sistema está implementado como aplicación web completa, con base de datos, roles, QR y
+                            contratos desplegados
+                            en red de pruebas.
+                        </p>
+
+                        <div class="list">
+                            <div class="item">
+                                <div class="icon good">✓</div>
+                                <div>
+                                    <p><b style="color:var(--txt)">Operativo</b>: plataforma web + verificador público.
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="item">
+                                <div class="icon good">✓</div>
+                                <div>
+                                    <p><b style="color:var(--txt)">Blockchain</b>: certificados digitales (NFT) y
+                                        trazabilidad.</p>
+                                </div>
+                            </div>
+                            <div class="item">
+                                <div class="icon good">✓</div>
+                                <div>
+                                    <p><b style="color:var(--txt)">Listo para demo</b>: alta de prenda → NFT → QR →
+                                        verificación.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <p style="margin-top:10px;color:var(--muted2)">
+                            Siguiente: <b style="color:var(--txt)">Demostración del software</b> (panel admin + escaneo
+                            QR).
+                        </p>
+                    </div>
+
+                    <div class="visual" aria-hidden="true">
+                        <div class="blob" style="left:-40px; top:20px; background: rgba(34,197,94,.13);"></div>
+                        <div class="blob b2" style="background: rgba(167,139,250,.14);"></div>
+                        <div class="svgwrap">
+                            <!-- Laptop + phone scan -->
+                            <svg viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg">
+                                <rect x="150" y="210" width="500" height="320" rx="28" fill="rgba(255,255,255,0.07)"
+                                    stroke="rgba(255,255,255,0.18)" stroke-width="4" />
+                                <rect x="190" y="250" width="420" height="240" rx="18" fill="rgba(0,0,0,0.22)"
+                                    stroke="rgba(255,255,255,0.10)" stroke-width="3" />
+                                <rect x="280" y="550" width="340" height="38" rx="18" fill="rgba(255,255,255,0.08)"
+                                    stroke="rgba(255,255,255,0.14)" stroke-width="3" />
+
+                                <!-- phone -->
+                                <rect x="520" y="420" width="150" height="270" rx="30" fill="rgba(255,255,255,0.08)"
+                                    stroke="rgba(167,139,250,0.35)" stroke-width="4" />
+                                <rect x="540" y="460" width="110" height="170" rx="18" fill="rgba(0,0,0,0.22)"
+                                    stroke="rgba(255,255,255,0.10)" stroke-width="3" />
+
+                                <!-- qr on phone -->
+                                <g transform="translate(562 488)">
+                                    <rect x="0" y="0" width="70" height="70" rx="14" fill="rgba(244,244,255,0.10)" />
+                                    <rect x="10" y="10" width="18" height="18" rx="5" fill="rgba(244,244,255,0.72)" />
+                                    <rect x="42" y="10" width="18" height="18" rx="5" fill="rgba(244,244,255,0.72)" />
+                                    <rect x="10" y="42" width="18" height="18" rx="5" fill="rgba(244,244,255,0.72)" />
+                                    <rect x="33" y="33" width="8" height="8" rx="3" fill="rgba(244,244,255,0.72)" />
+                                </g>
+
+                                <!-- scan waves -->
+                                <g fill="none" stroke="rgba(34,197,94,0.42)" stroke-width="10" stroke-linecap="round">
+                                    <path d="M520 400c-40-40-70-60-110-75" />
+                                    <path d="M560 380c-30-30-55-45-85-58" />
+                                </g>
+                            </svg>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+
+        <footer>
+            <div class="controls">
+                <div style="min-width:180px" id="counter">1 / 6</div>
+
+                <div class="progress" aria-hidden="true">
+                    <div class="bar" id="bar"></div>
+                </div>
+
+                <div class="btns">
+                    <button id="prev" type="button" aria-label="Anterior">← <span class="kbd">←</span></button>
+                    <button id="next" type="button" aria-label="Siguiente">→ <span class="kbd">→</span></button>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        const slides = Array.from(document.querySelectorAll('.slide'));
+        const deck = document.querySelector('.deck');
+        const counter = document.getElementById('counter');
+        const bar = document.getElementById('bar');
+        const prevBtn = document.getElementById('prev');
+        const nextBtn = document.getElementById('next');
+
+        let idx = 0;
+
+        function render() {
+            slides.forEach((s, i) => {
+                s.classList.remove('is-active', 'is-prev', 'is-next');
+                if (i === idx) s.classList.add('is-active');
+                if (i === idx - 1) s.classList.add('is-prev');
+                if (i === idx + 1) s.classList.add('is-next');
+            });
+
+            counter.textContent = `${idx + 1} / ${slides.length} — ${slides[idx].dataset.title || ''}`;
+            const pct = ((idx + 1) / slides.length) * 100;
+            bar.style.width = pct + '%';
+
+            // update hash for sharing
+            history.replaceState(null, '', `#${idx + 1}`);
+        }
+
+        function go(n) {
+            idx = Math.max(0, Math.min(slides.length - 1, n));
+            render();
+        }
+        function next() { go(idx + 1); }
+        function prev() { go(idx - 1); }
+
+        // buttons
+        nextBtn.addEventListener('click', next);
+        prevBtn.addEventListener('click', prev);
+
+        // keyboard
+        window.addEventListener('keydown', (e) => {
+            const k = e.key.toLowerCase();
+            if (k === 'arrowright' || k === ' ' || k === 'enter') next();
+            if (k === 'arrowleft') prev();
+            if (k === 'home') go(0);
+            if (k === 'end') go(slides.length - 1);
+
+            // fullscreen
+            if (k === 'f') {
+                if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+                else document.exitFullscreen?.();
+            }
+        });
+
+        // touch / swipe
+        let startX = null, startY = null;
+        deck.addEventListener('touchstart', (e) => {
+            const t = e.touches[0];
+            startX = t.clientX; startY = t.clientY;
+        }, { passive: true });
+
+        deck.addEventListener('touchend', (e) => {
+            if (startX == null) return;
+            const t = e.changedTouches[0];
+            const dx = t.clientX - startX;
+            const dy = t.clientY - startY;
+            startX = startY = null;
+
+            // horizontal swipe
+            if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
+                if (dx < 0) next(); else prev();
+            }
+        }, { passive: true });
+
+        // deep link (#slideNumber)
+        const h = window.location.hash.replace('#', '');
+        const n = parseInt(h, 10);
+        if (!Number.isNaN(n) && n >= 1 && n <= slides.length) idx = n - 1;
+
+        render();
+    </script>
+</body>
+
+</html>
